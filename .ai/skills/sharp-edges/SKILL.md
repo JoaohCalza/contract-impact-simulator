@@ -1,10 +1,12 @@
 ---
 name: sharp-edges
-description: "Identifies error-prone APIs, dangerous configurations, and footgun designs that enable security mistakes. Use when reviewing API designs, configuration schemas, cryptographic library ergonomics, or evaluating whether code follows 'secure by default' and 'pit of success' principles. Triggers: footgun, misuse-resistant, secure defaults, API usability, dangerous configuration."
+description: "Encontra interface, classe, configuração ou API fácil de usar errado: padrão perigoso, valor zero ou vazio que desliga uma regra, falha silenciosa, parâmetros que podem ser trocados. Use ao desenhar ou revisar Action, DTO, interface de integração, tabela de parâmetros, arquivo de configuração, compose ou variável de ambiente. Triggers: footgun, misuse-resistant, secure defaults, API usability, dangerous configuration."
 allowed-tools: Read Grep Glob
 ---
 
 # Sharp Edges Analysis
+
+> **Neste projeto:** comece por [references/projeto.md](references/projeto.md), com as armadilhas já confirmadas aqui e o formato do relato em português. Dos guias por linguagem, só PHP e JavaScript/TypeScript se aplicam. Para vulnerabilidade explorável, use `security-review-owasp`; esta skill trata de desenho.
 
 Evaluates whether APIs, configurations, and interfaces are resistant to developer misuse. Identifies designs where the "easy path" leads to insecurity.
 
@@ -21,10 +23,6 @@ Evaluates whether APIs, configurations, and interfaces are resistant to develope
 - Implementation bugs (use standard code review)
 - Business logic flaws (use domain-specific analysis)
 - Performance optimization (different concern)
-
-## Agent
-
-The `sharp-edges-analyzer` agent runs the full sharp edges analysis workflow autonomously. Use it when you want a dedicated analysis of APIs, configurations, or interfaces for misuse resistance and footgun potential. The agent follows the four-phase workflow (Surface Identification, Edge Case Probing, Threat Modeling, Validate Findings) and reads language-specific references on demand.
 
 ## Core Principle
 
@@ -57,11 +55,10 @@ APIs that let developers choose algorithms invite choosing wrong ones.
 - Enums/strings selecting cryptographic primitives
 - Configuration options for security mechanisms
 
-**Example - PHP password_hash allowing weak algorithms:**
+**Example - PHP hash() accepting weak algorithms:**
 ```php
-// DANGEROUS: allows crc32, md5, sha1
-password_hash($password, PASSWORD_DEFAULT); // Good - no choice
-hash($algorithm, $password); // BAD: accepts "crc32"
+hash($algorithm, $password);                // BAD: accepts "crc32", "md5", "sha1"
+password_hash($password, PASSWORD_DEFAULT); // GOOD: the caller makes no choice
 ```
 
 ### 2. Dangerous Defaults

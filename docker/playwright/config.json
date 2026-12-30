@@ -1,0 +1,25 @@
+{
+    "browser": {
+        "browserName": "chromium",
+        "isolated": true,
+        "initScript": [
+            "auditoria.js"
+        ],
+        "launchOptions": {
+            "headless": true,
+            "args": [
+                "--lang=pt-BR",
+                "--host-resolver-rules=MAP localhost:8002 nginx:80,MAP localhost:5176 vite:5176,MAP * ~NOTFOUND"
+            ]
+        },
+        "contextOptions": {
+            "viewport": {
+                "width": 1440,
+                "height": 900
+            },
+            "locale": "pt-BR",
+            "timezoneId": "America/Sao_Paulo"
+        }
+    },
+    "outputDir": "/qa"
+}

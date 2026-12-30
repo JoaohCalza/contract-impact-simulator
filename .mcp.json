@@ -3,6 +3,10 @@
         "laravel-boost": {
             "command": "docker",
             "args": ["compose", "exec", "-T", "app", "php", "artisan", "boost:mcp"]
+        },
+        "playwright": {
+            "command": "docker",
+            "args": ["compose", "run", "--rm", "-T", "playwright"]
         }
     }
 }

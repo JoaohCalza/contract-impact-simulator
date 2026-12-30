@@ -9,7 +9,7 @@ Simulador que mostra quanto a escala 5x2 (EC 141/2026) e a reforma tributária m
 - **O cálculo fica no Laravel**, em Action testada. O React mostra e coleta; não refaz conta.
 - **Imposto não é reescrito aqui.** CBS e IBS saem da calculadora aberta da Receita Federal, atrás de uma interface.
 - **Jornada e imposto são contas separadas**, na tela e no código, para nunca somar o mesmo custo duas vezes.
-- **Uma tela principal.** Recurso novo só entra se ajudar a responder "o contrato ainda fecha a conta?".
+- **Começa com uma tela e pode crescer.** Tela ou recurso novo entra quando ajuda a responder "o contrato ainda fecha a conta?" e tem uma pergunta própria.
 
 ## Regras que não se negociam
 
@@ -30,28 +30,31 @@ Simulador que mostra quanto a escala 5x2 (EC 141/2026) e a reforma tributária m
 
 | Tarefa | Skill |
 | --- | --- |
-| Regra da 5x2, reequilíbrio de contrato, fórmula da jornada | `reequilibrio-contratos` |
-| CBS, IBS e calculadora da Receita | `reforma-tributaria`; para o texto da lei, `legislacao-reforma-tributaria` |
+| Regra da 5x2, contrato público ou privado, prazo, fórmula da jornada, método do TCU | `reequilibrio-contratos` |
+| CBS, IBS, redutor de compras públicas e calculadora da Receita | `reforma-tributaria`; para o texto da lei, `legislacao-reforma-tributaria` |
 | Código PHP, banco, React ou testes | `padroes-codigo`, junto com `laravel-best-practices` e `testing-best-practices` |
-| Qualquer tela | `interface-produto`, depois `frontend-design`; para revisar, `web-design-guidelines` |
-| Procurar falhas | `security-review-owasp`; para desenho de API e configuração, `sharp-edges` |
+| Qualquer tela, componente, cor ou texto da interface | `design-system`; para escolher a direção visual, `frontend-design`; para revisar, `web-design-guidelines` |
+| Testar um fluxo de ponta a ponta e dar o veredito | `qa` |
+| Procurar falha explorável, revisar diff ou preparar publicação | `security-review-owasp` |
+| Desenhar Action, DTO, integração, tabela de parâmetros ou configuração | `sharp-edges` |
 
 Quando uma skill de terceiros contrariar este arquivo ou uma skill do projeto, vale a do projeto.
 
-As skills ficam em `.ai/skills`. Edite sempre lá e rode `php artisan boost:update`.
+As skills ficam em `.ai/skills`. Edite sempre lá e rode `php artisan boost:update`. Só rode com `node_modules` instalado: sem ele, o Boost apaga a skill `inertia-react-development`.
 
 ## Comandos
 
-PHP, Composer e npm rodam no Docker:
+PHP, Composer, npm e o navegador do QA (MCP `playwright`) rodam no Docker:
 
 ```bash
 docker compose exec app php artisan ...
 docker compose exec app composer check   # estilo, análise estática e testes do PHP
 docker compose exec vite npm run check   # tipos, testes e build do React
+docker compose --profile qa pull playwright   # uma vez: baixa o navegador do QA
 ```
 
 ## Antes de dizer que terminou
 
 - Os dois `check` passaram, e você leu a saída.
 - Regra legal nova tem fonte oficial e um caso conferido à mão.
-- Tela nova foi aberta no navegador em celular e computador.
+- Mudança que a pessoa vê, ou que altera um cálculo, passou pela skill `qa`, com a tela aberta em celular e computador.

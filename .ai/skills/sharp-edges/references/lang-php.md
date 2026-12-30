@@ -1,5 +1,7 @@
 # PHP Sharp Edges
 
+> Reviewed for PHP 8 on 2026-12-29 by running the samples on PHP 8.4. Behavior that only exists in older versions is marked.
+
 ## Type Juggling
 
 ```php
@@ -7,7 +9,8 @@
 "0e123" == "0e456"   // TRUE - both parsed as 0 (scientific notation)
 "0" == false         // TRUE
 "" == false          // TRUE
-"" == 0              // TRUE (in PHP < 8)
+"" == 0              // FALSE since PHP 8 (TRUE before)
+"abc" == 0           // FALSE since PHP 8 (TRUE before)
 [] == false          // TRUE
 null == false        // TRUE
 
@@ -25,7 +28,9 @@ md5("240610708") == md5("QNKCDZO")  // TRUE!
 $hash1 === $hash2    // Compares actual strings
 ```
 
-## strcmp Returns NULL on Error
+## strcmp Returns NULL on Error (PHP 7 and older)
+
+Since PHP 8, `strcmp()` throws a `TypeError` when given an array, so the bypass below no longer works. An uncaught `TypeError` is still a 500: validate the input type.
 
 ```php
 // DANGEROUS: strcmp type confusion
@@ -151,13 +156,17 @@ if ($user == $admin) {  // Compares properties, not identity!
 // Actually: 0.30000000000000004
 
 // DANGEROUS: Float to int conversion
-(int)"1e2"   // 1 (not 100!)
+(int)"1e2"   // 100 since PHP 7.1 (1 before)
 (int)1e2     // 100
 
+// DANGEROUS: float passed to an int|string parameter without strict_types
+BigDecimal::of(3333.33)  // "3333": cents lost, only a deprecation notice
+
 // In array keys:
-$arr[(int)"1e2"] = "a";  // $arr[1]
-$arr[(int)1e2] = "b";    // $arr[100]
+$arr[1.7] = "a";  // $arr[1], with a deprecation notice since PHP 8.1
 ```
+
+**Fix**: Use strings with `Brick\Math\BigDecimal` for money, and `declare(strict_types=1)`.
 
 ## Shell Command Injection
 
@@ -170,7 +179,7 @@ passthru("convert " . $_FILES['image']['name']);
 // Attacker: ?dir=; rm -rf /
 ```
 
-**Fix**: Use `escapeshellarg()` and `escapeshellcmd()`:
+**Fix**: Pass arguments as an array (`Process::run(['ls', '--', $dir])`). If a shell string is unavoidable, use `escapeshellarg()` per argument. `escapeshellcmd()` is not a substitute: it still allows extra arguments.
 ```php
 system("ls " . escapeshellarg($_GET['dir']));
 ```

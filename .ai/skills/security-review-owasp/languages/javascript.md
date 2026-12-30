@@ -31,6 +31,8 @@
 
 ### Flag These (React-Specific)
 
+React 19 throws on `javascript:` URLs in `href` and `src`, so script execution there is blocked. Still check these for open redirects, phishing links and `data:` URLs.
+
 ```jsx
 // XSS - Explicit unsafe rendering
 <div dangerouslySetInnerHTML={{__html: userInput}} />  // FLAG: Critical
@@ -53,7 +55,8 @@ setInterval(userInput, 1000)  // FLAG: If string argument
 ```jsx
 // CHECK: URL validation for href/src
 const SafeLink = ({url, children}) => {
-    const isValid = url.startsWith('https://') || url.startsWith('/');
+    // '//evil.com' also starts with '/', so it must be excluded
+    const isValid = url.startsWith('https://') || (url.startsWith('/') && !url.startsWith('//'));
     if (!isValid) return null;
     return <a href={url}>{children}</a>;
 };

@@ -1,304 +1,107 @@
 ---
 name: security-review-owasp
-description: Security code review for vulnerabilities. Use when asked to "security review", "find vulnerabilities", "check for security issues", "audit security", "OWASP review", or review code for injection, XSS, authentication, authorization, cryptography issues. Provides systematic review with confidence-based reporting.
-allowed-tools: Read Grep Glob Bash Task
+description: "Revisão de segurança deste projeto (Laravel 13, Inertia 3, React 19, PostgreSQL, Docker) com base no OWASP Top 10:2025 e relato só do que foi confirmado. Use para procurar vulnerabilidade, revisar um diff, rota, formulário, integração, Dockerfile, dependência ou workflow do GitHub, e antes de publicar. Cobre injeção, XSS, CSRF, SSRF, vazamento em log, configuração, cadeia de suprimentos e erro mal tratado."
+allowed-tools: Read Grep Glob Bash
 license: LICENSE
 ---
 
 <!--
-Reference material based on OWASP Cheat Sheet Series (CC BY-SA 4.0)
+Material de referência baseado na OWASP Cheat Sheet Series (CC BY-SA 4.0)
 https://cheatsheetseries.owasp.org/
 -->
 
-# Security Review Skill
+# Revisão de segurança
 
-Identify exploitable security vulnerabilities in code. Report only **HIGH CONFIDENCE** findings—clear vulnerable patterns with attacker-controlled input.
+O objetivo é achar o que um atacante consegue usar, não listar boas práticas. Um relatório com dez suspeitas fracas faz a pessoa ignorar a única que importa.
 
-## Scope: Research vs. Reporting
+| Leia | Quando |
+| --- | --- |
+| [references/projeto.md](references/projeto.md) | Sempre: o que proteger, por onde se entra, decisões já aceitas e lista para publicar |
+| [languages/php-laravel.md](languages/php-laravel.md) | Qualquer PHP, Blade, rota, model, configuração |
+| [languages/javascript.md](languages/javascript.md) | React e TypeScript, seções React e DOM |
+| [infrastructure/docker.md](infrastructure/docker.md) | `Dockerfile`, `compose.yml`, `docker/` |
 
-**CRITICAL DISTINCTION:**
+## Pesquise tudo, relate só o pedido
 
-- **Report on**: Only the specific file, diff, or code provided by the user
-- **Research**: The ENTIRE codebase to build confidence before reporting
+- **Relate** apenas sobre o arquivo, diff ou parte que a pessoa pediu. Sem escopo dito, use o diff atual; sem diff, o projeto.
+- **Pesquise** o código inteiro antes de afirmar: de onde o valor vem, que validação passou, que middleware roda, o que está configurado.
 
-Before flagging any issue, you MUST research the codebase to understand:
-- Where does this input actually come from? (Trace data flow)
-- Is there validation/sanitization elsewhere?
-- How is this configured? (Check settings, config files, middleware)
-- What framework protections exist?
+Problema grave fora do escopo entra em uma linha, no fim.
 
-**Do NOT report issues based solely on pattern matching.** Investigate first, then report only what you're confident is exploitable.
+## Confiança
 
-## Confidence Levels
+| Nível | Critério | O que fazer |
+| --- | --- | --- |
+| **Alta** | Código vulnerável e entrada controlada pelo atacante, com o caminho conferido | Relatar com gravidade |
+| **Média** | Código vulnerável, origem da entrada incerta | "Precisa confirmar", com a pergunta exata |
+| **Baixa** | Teoria ou reforço genérico | Não relatar |
 
-| Level | Criteria | Action |
-|-------|----------|--------|
-| **HIGH** | Vulnerable pattern + attacker-controlled input confirmed | **Report** with severity |
-| **MEDIUM** | Vulnerable pattern, input source unclear | **Note** as "Needs verification" |
-| **LOW** | Theoretical, best practice, defense-in-depth | **Do not report** |
+Configuração tem régua própria: relate quando o valor **que vai para produção** expõe algo. `APP_DEBUG=true` no `.env.example` é ambiente local; o mesmo valor em arquivo de deploy é achado.
 
-## Do Not Flag
+## Processo
 
-### General Rules
-- Test files (unless explicitly reviewing test security)
-- Dead code, commented code, documentation strings
-- Patterns using **constants** or **server-controlled configuration**
-- Code paths that require prior authentication to reach (note the auth requirement instead)
+1. **Entenda a mudança.** Que entrada nova existe? Que dado sai? Que confiança mudou de lugar?
+2. **Siga o dado.** Da requisição ao ponto perigoso: SQL, HTML, URL, comando, arquivo, log, requisição externa.
+3. **Procure a proteção.** Form Request, Eloquent, escape do JSX, middleware do grupo `web`. Leia o código da versão instalada em `vendor/` quando a proteção depender dela.
+4. **Prove.** Escreva a requisição ou o valor que explora. Quando couber, faça um teste PHPUnit que falha hoje. Se não consegue descrever o ataque, a confiança não é alta.
+5. **Relate** no formato abaixo.
 
-### Server-Controlled Values (NOT Attacker-Controlled)
+Trabalhe só no ambiente local. Não teste sites de terceiros, inclusive os da Receita, e não coloque segredo real no relatório.
 
-These are configured by operators, not controlled by attackers:
+## O que olhar, pelo OWASP Top 10:2025
 
-| Source | Example | Why It's Safe |
-|--------|---------|---------------|
-| Django settings | `settings.API_URL`, `settings.ALLOWED_HOSTS` | Set via config/env at deployment |
-| Environment variables | `os.environ.get('DATABASE_URL')` | Deployment configuration |
-| Config files | `config.yaml`, `app.config['KEY']` | Server-side files |
-| Framework constants | `django.conf.settings.*` | Not user-modifiable |
-| Hardcoded values | `BASE_URL = "https://api.internal"` | Compile-time constants |
+| Categoria | Neste projeto | Referência |
+| --- | --- | --- |
+| A01 Controle de acesso (inclui SSRF) | Não há login: toda rota é pública. Rota nova que grava ou mostra dado de outra pessoa muda isso. URL da calculadora só sai de configuração | `authorization.md`, `ssrf.md` |
+| A02 Configuração | Depuração, cabeçalhos, portas do Docker, servidor do Vite | `misconfiguration.md` |
+| A03 Cadeia de suprimentos | Composer, npm, imagens Docker, actions, calculadora da Receita e **estas skills** | `supply-chain.md` |
+| A04 Criptografia | `APP_KEY`, HTTPS, cookie seguro | `cryptography.md` |
+| A05 Injeção | SQL cru das vigências, XSS por `dangerouslySetInnerHTML` e `href` | `injection.md`, `xss.md` |
+| A06 Desenho | Limite de uso, valores fora do real, regra contornada no navegador | `business-logic.md` |
+| A07 Autenticação | Não se aplica enquanto não houver login | `authentication.md` |
+| A08 Integridade | Desserialização, calculadora presa por commit | `deserialization.md` |
+| A09 Log e alerta | **Valor digitado não pode ir para log** | `logging.md`, `data-protection.md` |
+| A10 Condição excepcional | Parâmetro sem vigência ou calculadora fora do ar que vira zero | `error-handling.md` |
 
-**SSRF Example - NOT a vulnerability:**
-```python
-# SAFE: URL comes from Django settings (server-controlled)
-response = requests.get(f"{settings.SEER_AUTOFIX_URL}{path}")
-```
+Também em `references/`: `csrf.md`, `file-security.md`, `api-security.md`, `modern-threats.md`. Exemplos em Python e Django servem pelo conceito; a proteção equivalente está em `php-laravel.md`.
 
-**SSRF Example - IS a vulnerability:**
-```python
-# VULNERABLE: URL comes from request (attacker-controlled)
-response = requests.get(request.GET.get('url'))
-```
+## Não relate
 
-### Framework-Mitigated Patterns
-Check language guides before flagging. Common false positives:
+- Teste, código morto, comentário.
+- Valor de `config()` ou `.env` como se fosse entrada do atacante.
+- `{valor}` no JSX e `{{ $valor }}` no Blade: já escapam texto. Olhe `href`, `src` e script.
+- Eloquent e query builder com valor em `where()`.
+- Falta de login, de papel ou de política: foi decisão do projeto.
+- Cabeçalho ausente no ambiente local. Ele entra na lista para publicar.
 
-| Pattern | Why It's Usually Safe |
-|---------|----------------------|
-| Django `{{ variable }}` | Auto-escaped by default |
-| React `{variable}` | Auto-escaped by default |
-| Vue `{{ variable }}` | Auto-escaped by default |
-| `User.objects.filter(id=input)` | ORM parameterizes queries |
-| `cursor.execute("...%s", (input,))` | Parameterized query |
-| `innerHTML = "<b>Loading...</b>"` | Constant string, no user input |
+## Gravidade
 
-**Only flag these when:**
-- Django: `{{ var|safe }}`, `{% autoescape off %}`, `mark_safe(user_input)`
-- React: `dangerouslySetInnerHTML={{__html: userInput}}`
-- Vue: `v-html="userInput"`
-- ORM: `.raw()`, `.extra()`, `RawSQL()` with string interpolation
+| Nível | Critério | Exemplo aqui |
+| --- | --- | --- |
+| **Crítica** | Qualquer visitante executa código, lê o banco ou um segredo | `DB::raw()` com valor do formulário; `.env` acessível |
+| **Alta** | Explorável com condição comum | XSS guardado; valores do contrato em log de terceiro |
+| **Média** | Condição específica ou impacto limitado | Requisição que trava o cálculo; rota cara sem limite |
+| **Baixa** | Só ajuda outro ataque | Versão exposta em cabeçalho |
 
-## Review Process
+Resultado errado apresentado como certo também é dano neste projeto. Se um erro engolido troca o valor do contrato, a gravidade é no mínimo média.
 
-### 1. Detect Context
-
-What type of code am I reviewing?
-
-| Code Type | Load These References |
-|-----------|----------------------|
-| API endpoints, routes | `authorization.md`, `authentication.md`, `injection.md` |
-| Django/DRF views, permission classes, object-level access | Use the `django-access-review` skill if available for access control; otherwise `authorization.md` |
-| Frontend, templates | `xss.md`, `csrf.md`, `modern-threats.md` (DOM clobbering, prototype pollution) |
-| File handling, uploads | `file-security.md` |
-| Crypto, secrets, tokens | `cryptography.md`, `data-protection.md` |
-| Data serialization | `deserialization.md` |
-| External requests | `ssrf.md` |
-| Business workflows | `business-logic.md` |
-| GraphQL, REST design | `api-security.md` |
-| Config, headers, CORS | `misconfiguration.md` |
-| CI/CD, dependencies | `supply-chain.md` |
-| Error handling | `error-handling.md` |
-| Audit, logging | `logging.md` |
-| Object merging/cloning, `__proto__`, DOM `id`/`name` lookups, WebSocket handlers, LLM prompt construction | `modern-threats.md` |
-
-### 2. Load Language Guide
-
-Based on file extension or imports:
-
-| Indicators | Guide |
-|------------|-------|
-| `.py`, `django`, `flask`, `fastapi` | `languages/python.md` |
-| `.js`, `.ts`, `express`, `react`, `vue`, `next` | `languages/javascript.md` |
-
-For other languages there is no dedicated guide; rely on the `references/` files and verify framework protections directly in the codebase.
-
-### 3. Load Infrastructure Guide (if applicable)
-
-| File Type | Guide |
-|-----------|-------|
-| `Dockerfile`, `.dockerignore` | `infrastructure/docker.md` |
-| GitHub Actions workflows | Use the `gha-security-review` skill if available; otherwise `references/supply-chain.md` |
-| Other CI/CD pipelines, lockfiles, package manifests | `references/supply-chain.md` |
-
-### 4. Research Before Flagging
-
-**For each potential issue, research the codebase to build confidence:**
-
-- Where does this value actually come from? Trace the data flow.
-- Is it configured at deployment (settings, env vars) or from user input?
-- Is there validation, sanitization, or allowlisting elsewhere?
-- What framework protections apply?
-
-Only report issues where you have HIGH confidence after understanding the broader context.
-
-### 5. Verify Exploitability
-
-For each potential finding, confirm:
-
-**Is the input attacker-controlled?**
-
-| Attacker-Controlled (Investigate) | Server-Controlled (Usually Safe) |
-|-----------------------------------|----------------------------------|
-| `request.GET`, `request.POST`, `request.args` | `settings.X`, `app.config['X']` |
-| `request.json`, `request.data`, `request.body` | `os.environ.get('X')` |
-| `request.headers` (most headers) | Hardcoded constants |
-| `request.cookies` (unsigned) | Internal service URLs from config |
-| URL path segments: `/users/<id>/` | Database content from admin/system |
-| File uploads (content and names) | Signed session data |
-| Database content from other users | Framework settings |
-| WebSocket messages | |
-
-**Does the framework mitigate this?**
-- Check language guide for auto-escaping, parameterization
-- Check for middleware/decorators that sanitize
-
-**Is there validation upstream?**
-- Input validation before this code
-- Sanitization libraries (DOMPurify, bleach, etc.)
-
-### 6. Report HIGH Confidence Only
-
-Skip theoretical issues. Report only what you've confirmed is exploitable after research.
-
----
-
-## Severity Classification
-
-| Severity | Impact | Examples |
-|----------|--------|----------|
-| **Critical** | Direct exploit, severe impact, no auth required | RCE, SQL injection to data, auth bypass, hardcoded secrets |
-| **High** | Exploitable with conditions, significant impact | Stored XSS, SSRF to metadata, IDOR to sensitive data |
-| **Medium** | Specific conditions required, moderate impact | Reflected XSS, CSRF on state-changing actions, path traversal |
-| **Low** | Defense-in-depth, minimal direct impact | Missing headers, verbose errors, weak algorithms in non-critical context |
-
----
-
-## Quick Patterns Reference
-
-### Always Flag (Critical)
-```
-eval(user_input)           # Any language
-exec(user_input)           # Any language
-pickle.loads(user_data)    # Python
-yaml.load(user_data)       # Python (not safe_load)
-unserialize($user_data)    # PHP
-deserialize(user_data)     # Java ObjectInputStream
-shell=True + user_input    # Python subprocess
-child_process.exec(user)   # Node.js
-```
-
-### Always Flag (High)
-```
-innerHTML = userInput              # DOM XSS
-dangerouslySetInnerHTML={user}     # React XSS
-v-html="userInput"                 # Vue XSS
-f"SELECT * FROM x WHERE {user}"    # SQL injection
-`SELECT * FROM x WHERE ${user}`    # SQL injection
-os.system(f"cmd {user_input}")     # Command injection
-```
-
-### Always Flag (Secrets)
-```
-password = "hardcoded"
-api_key = "sk-..."
-AWS_SECRET_ACCESS_KEY = "..."
-private_key = "-----BEGIN"
-```
-
-### Check Context First (MUST Investigate Before Flagging)
-```
-# SSRF - ONLY if URL is from user input, NOT from settings/config
-requests.get(request.GET['url'])     # FLAG: User-controlled URL
-requests.get(settings.API_URL)       # SAFE: Server-controlled config
-requests.get(f"{settings.BASE}/{x}") # CHECK: Is 'x' user input?
-
-# Path traversal - ONLY if path is from user input
-open(request.GET['file'])            # FLAG: User-controlled path
-open(settings.LOG_PATH)              # SAFE: Server-controlled config
-open(f"{BASE_DIR}/{filename}")       # CHECK: Is 'filename' user input?
-
-# Open redirect - ONLY if URL is from user input
-redirect(request.GET['next'])        # FLAG: User-controlled redirect
-redirect(settings.LOGIN_URL)         # SAFE: Server-controlled config
-
-# Weak crypto - ONLY if used for security purposes
-hashlib.md5(file_content)            # SAFE: File checksums, caching
-hashlib.md5(password)                # FLAG: Password hashing
-random.random()                      # SAFE: Non-security uses (UI, sampling)
-random.random() for token            # FLAG: Security tokens need secrets module
-```
-
----
-
-## Output Format
+## Formato
 
 ```markdown
-## Security Review: [File/Component Name]
+## Revisão de segurança: [escopo]
 
-### Summary
-- **Findings**: X (Y Critical, Z High, ...)
-- **Risk Level**: Critical/High/Medium/Low
-- **Confidence**: High/Mixed
+**Resultado:** X achados (Y críticos, Z altos) | **Revisado:** [arquivos] | **Fora:** [o que não foi olhado]
 
-### Findings
+### 1. [Título que diz o que o atacante consegue] (gravidade)
+- **Onde:** `app/…/Arquivo.php:42`
+- **Categoria:** A05:2025, CWE-89
+- **Ataque:** [requisição ou valor, passo a passo]
+- **Impacto:** [o que se perde]
+- **Correção:** [código, na menor mudança que resolve]
+- **Teste:** [o que impede a volta]
 
-#### [VULN-001] [Vulnerability Type] (Severity)
-- **Location**: `file.py:123`
-- **Confidence**: High
-- **Issue**: [What the vulnerability is]
-- **Impact**: [What an attacker could do]
-- **Evidence**:
-  ```python
-  [Vulnerable code snippet]
-  ```
-- **Fix**: [How to remediate]
-
-### Needs Verification
-
-#### [VERIFY-001] [Potential Issue]
-- **Location**: `file.py:456`
-- **Question**: [What needs to be verified]
+### Precisa confirmar
+- `arquivo:linha`: [pergunta que decide]
 ```
 
-If no vulnerabilities found, state: "No high-confidence vulnerabilities identified."
-
----
-
-## Reference Files
-
-### Core Vulnerabilities (`references/`)
-| File | Covers |
-|------|--------|
-| `injection.md` | SQL, NoSQL, OS command, LDAP, template injection |
-| `xss.md` | Reflected, stored, DOM-based XSS |
-| `authorization.md` | Authorization, IDOR, privilege escalation |
-| `authentication.md` | Sessions, credentials, password storage |
-| `cryptography.md` | Algorithms, key management, randomness |
-| `deserialization.md` | Pickle, YAML, Java, PHP deserialization |
-| `file-security.md` | Path traversal, uploads, XXE |
-| `ssrf.md` | Server-side request forgery |
-| `csrf.md` | Cross-site request forgery |
-| `data-protection.md` | Secrets exposure, PII, logging |
-| `api-security.md` | REST, GraphQL, mass assignment |
-| `business-logic.md` | Race conditions, workflow bypass |
-| `modern-threats.md` | Prototype pollution, LLM injection, WebSocket |
-| `misconfiguration.md` | Headers, CORS, debug mode, defaults |
-| `error-handling.md` | Fail-open, information disclosure |
-| `supply-chain.md` | Dependencies, build security |
-| `logging.md` | Audit failures, log injection |
-
-### Language Guides (`languages/`)
-- `python.md` - Django, Flask, FastAPI patterns
-- `javascript.md` - Node, Express, React, Vue, Next.js
-
-### Infrastructure (`infrastructure/`)
-- `docker.md` - Container security
+Sem achado: "Nenhuma vulnerabilidade confirmada em [escopo]", seguido do que foi olhado e do que não foi. Nunca escreva que o projeto "está seguro".

@@ -55,5 +55,21 @@ services:
       - "127.0.0.1:5176:5176"
     command: sh -c "npm install && npm run dev"
 
+  # Navegador da skill qa, aberto pelo .mcp.json. Não sobe com "docker compose up".
+  # docker/playwright/config.json leva localhost:8002 e localhost:5176 aos
+  # containers nginx e vite e bloqueia qualquer outro endereço.
+  playwright:
+    image: mcr.microsoft.com/playwright/mcp:v0.0.88@sha256:e2b408bd18452f9fcdbdda0d00c8377c430aaa6525cdc647e06557e4ec240fd3
+    profiles: [qa]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /qa
+    environment:
+      HOME: /tmp
+      LANGUAGE: pt_BR
+    volumes:
+      - ./storage/app/qa:/qa
+      - ./docker/playwright:/playwright:ro
+    command: ["--config", "/playwright/config.json", "--ignore-roots"]
+
 volumes:
   postgres_data:

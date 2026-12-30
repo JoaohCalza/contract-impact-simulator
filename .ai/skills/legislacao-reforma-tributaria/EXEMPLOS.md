@@ -2,11 +2,11 @@
 
 Perguntas prontas para **copiar, colar e adaptar** à sua realidade. Foram pensadas para pequenos empresários, advogados, contadores e consultores — sem precisar saber programar nem falar “juridiquês”.
 
-**Como usar:** copie a pergunta, troque o que estiver entre colchetes `[assim]` pelos seus dados e envie para a IA onde a skill está instalada (veja [como instalar](README.md#como-instalar-e-usar-nas-principais-ias)). Pedir a citação do artigo é o que permite conferir a resposta.
+**Como usar:** copie a pergunta, troque o que estiver entre colchetes `[assim]` pelos seus dados e envie para a IA onde a skill está instalada. Pedir a citação do artigo é o que permite conferir a resposta.
 
 **O que esperar de uma boa resposta:** explicação primeiro em linguagem simples; depois o fundamento, citando **norma e artigo** (ex.: LC 214/2025, art. 18) e a **data da versão** registrada no `legislacao/manifest.json`. Se a norma da pergunta não estiver na coleção, a resposta correta é dizer que ela **não está na coleção** — nunca responder de memória.
 
-> ⚖️ A skill é apoio à consulta e **não substitui contador nem advogado**. Cálculo de operação concreta é na [Calculadora de Tributos da RFB](README.md#calculadora-de-tributos-da-rfb-cálculo-oficial), nunca “de cabeça”. Não cole dados sigilosos (CPF, senhas, dados bancários de clientes) nas perguntas.
+> ⚖️ A skill é apoio à consulta e **não substitui contador nem advogado**. Cálculo de operação concreta é na [Calculadora de Tributos da RFB](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular), nunca “de cabeça”. Não cole dados sigilosos (CPF, senhas, dados bancários de clientes) nas perguntas.
 
 ---
 
@@ -198,4 +198,4 @@ Imposto de Renda é outra reforma, fora do escopo desta skill (consumo: IBS, CBS
 
 ---
 
-*Voltar para o [README](README.md) · Coleção e procedência em [`legislacao/manifest.json`](legislacao/manifest.json)*
+*Coleção e procedência em [`legislacao/manifest.json`](legislacao/manifest.json)*

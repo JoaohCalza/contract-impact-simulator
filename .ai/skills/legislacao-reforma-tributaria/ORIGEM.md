@@ -5,4 +5,4 @@
 - Caminho: .
 - Licença: MIT
 - Copiado em: 2026-12-22
-- Alterações: removida a seção que orientava o agente a procurar e instalar conectores por conta própria; removidos README e banner
+- Alterações: removida a seção que orientava o agente a procurar e instalar conectores por conta própria; removidos README e banner. Em 2026-12-29: SKILL.md reescrito para este projeto; criado scripts/artigo.py; instruções da calculadora movidas para a skill reforma-tributaria; corrigidos os links quebrados do EXEMPLOS.md. Os textos em legislacao/ não foram alterados
