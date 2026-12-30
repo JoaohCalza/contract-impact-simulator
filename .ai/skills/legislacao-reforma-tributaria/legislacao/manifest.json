@@ -1,0 +1,114 @@
+{
+  "gerado_em": "2026-12-22",
+  "arquivos": [
+    {
+      "arquivo": "ec-132-2023.md",
+      "norma": "Emenda Constitucional nº 132, de 20 de dezembro de 2023",
+      "numero": "132/2023",
+      "data": "2023-12-20",
+      "origem": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/emenda-constitucional-no-132-de-20-de-dezembro-de-2023",
+      "sha256": "ff239e05080a20da6f77fb86d6b30ea0cc32bf3578351b5536fcfae16d41e968",
+      "conversor": "pandoc 3.1.3",
+      "data_conversao": "2026-12-10",
+      "status": "ok",
+      "tamanho_bytes": 111481
+    },
+    {
+      "arquivo": "lc-214-2025.md",
+      "norma": "Lei Complementar nº 214, de 16 de janeiro de 2025",
+      "numero": "214/2025",
+      "data": "2025-01-16",
+      "origem": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/lei-complementar-no-214-de-16-de-janeiro-de-2025",
+      "sha256": "177453430629a78b79834cce48b56b6924fe164131083ca491d9d332f1f4f9d0",
+      "conversor": "pandoc 3.1.3",
+      "data_conversao": "2026-12-10",
+      "status": "ok",
+      "tamanho_bytes": 1228333
+    },
+    {
+      "arquivo": "lc-227-2026.md",
+      "norma": "Lei Complementar nº 227, de 13 de janeiro de 2026",
+      "numero": "227/2026",
+      "data": "2026-01-13",
+      "origem": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/lei-complementar-no-227-de-13-de-janeiro-de-2026",
+      "sha256": "8c2d3ce7c6d1fd2e30438f9275ec0d88c5c6b00b074f90a200e7c7674d2e3576",
+      "conversor": "pandoc 3.1.3",
+      "data_conversao": "2026-12-10",
+      "status": "ok",
+      "tamanho_bytes": 493277
+    },
+    {
+      "arquivo": "decreto-12955-2026.md",
+      "norma": "Decreto nº 12.955, de 29 de abril de 2026",
+      "numero": "12.955/2026",
+      "data": "2026-04-29",
+      "origem": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/decreto-no-12-955-de-29-de-abril-de-2026",
+      "sha256": "5c2cb22558db6d5b937e38cc665494c19200f14c44d98a5f6d190a721df8df25",
+      "conversor": "pandoc 3.1.3",
+      "data_conversao": "2026-12-10",
+      "status": "ok",
+      "tamanho_bytes": 1190628
+    },
+    {
+      "arquivo": "resolucao-cgibs-6-2026.md",
+      "norma": "Resolução CGIBS nº 6, de 30 de abril de 2026",
+      "numero": "6/2026",
+      "data": "2026-04-30",
+      "origem": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/resolucao-cgibs-no-6-de-30-de-abril-de-2026-regulamento-do-ibs",
+      "sha256": "d1a705deef0d54dcb4299296c7e981a738170b26b4c358e230c910c2d6e7f587",
+      "conversor": "pdftotext 24.02.0 (layout) + formatação própria",
+      "data_conversao": "2026-12-10",
+      "status": "ok",
+      "tamanho_bytes": 993298
+    },
+    {
+      "arquivo": "portaria-rfb-501-2024.md",
+      "norma": "Portaria RFB nº 501, de 20 de dezembro de 2024",
+      "numero": "501/2024",
+      "data": "2024-12-20",
+      "origem": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/142233/visao/vigente",
+      "sha256": "e0e91b53386a2a76d17bc10daf5d8602b7a86f6f07a73d02dbdb38be304683d8",
+      "conversor": "pdftotext 24.02.0 (layout) + formatação própria",
+      "data_conversao": "2026-12-22",
+      "status": "ok",
+      "tamanho_bytes": 15310
+    },
+    {
+      "arquivo": "portaria-rfb-549-2025.md",
+      "norma": "Portaria RFB nº 549, de 13 de junho de 2025",
+      "numero": "549/2025",
+      "data": "2025-06-13",
+      "origem": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/144661/visao/vigente",
+      "sha256": "8f30d4f1af674c3273bbfc7bcc59885244fcbae7c8d818dcc8ab8fd38fe3118c",
+      "conversor": "pdftotext 24.02.0 (layout) + formatação própria",
+      "data_conversao": "2026-12-22",
+      "status": "revogada",
+      "tamanho_bytes": 7009,
+      "revogada_por": "Portaria RFB nº 763, de 19 de novembro de 2026 (DOU 23/11/2026)"
+    },
+    {
+      "arquivo": "portaria-conjunta-mf-cgibs-7-2026.md",
+      "norma": "Portaria Conjunta MF/CGIBS nº 7, de 30 de abril de 2026",
+      "numero": "7/2026",
+      "data": "2026-04-30",
+      "origem": "https://www.cgibs.gov.br/upload/arquivos/202604/30094136-sei-mgi-60959979-portaria-conjunta.pdf",
+      "sha256": "5bb30316cf956b7d652fbfd8ad5e2c387a3fb234dcbe31962953227d27fa30bb",
+      "conversor": "pdftotext 24.02.0 (layout) + formatação própria",
+      "data_conversao": "2026-12-22",
+      "status": "ok",
+      "tamanho_bytes": 2140
+    },
+    {
+      "arquivo": "portaria-rfb-763-2026.md",
+      "norma": "Portaria RFB nº 763, de 19 de novembro de 2026",
+      "numero": "763/2026",
+      "data": "2026-11-19",
+      "origem": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154673/visao/vigente",
+      "sha256": "a1e9422efa6d0482215cf0dbb0ff10a4b5cffcaba9893a387ac26166127158ea",
+      "conversor": "formatação própria a partir do texto oficial (Normas/RFB e DOU 23/11/2026)",
+      "data_conversao": "2026-12-22",
+      "status": "ok",
+      "tamanho_bytes": 9838
+    }
+  ]
+}
